@@ -1,0 +1,863 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kasperi — Laukkutehdas</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=EB+Garamond:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --leather: #8B4513;
+    --leather-light: #A0522D;
+    --leather-dark: #5C2E0A;
+    --gold: #C9A96E;
+    --gold-light: #E8C98A;
+    --cream: #F5EFE0;
+    --dark: #1A1108;
+    --dark2: #241A0D;
+    --dark3: #2E2010;
+    --text: #D4C4A0;
+    --text-dim: #8A7A60;
+    --success: #5A8A3A;
+    --danger: #8A3A2A;
+  }
+
+  body {
+    background: var(--dark);
+    color: var(--text);
+    font-family: 'EB Garamond', serif;
+    font-size: 16px;
+    min-height: 100vh;
+    overflow-x: hidden;
+    background-image: 
+      radial-gradient(ellipse at 20% 50%, rgba(139,69,19,0.08) 0%, transparent 60%),
+      radial-gradient(ellipse at 80% 20%, rgba(139,69,19,0.05) 0%, transparent 50%);
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    opacity: 0.4;
+    pointer-events: none;
+    z-index: 1000;
+  }
+
+  header {
+    text-align: center;
+    padding: 2rem 1rem 1rem;
+    border-bottom: 1px solid rgba(201,169,110,0.2);
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 50%; transform: translateX(-50%);
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--gold), transparent);
+  }
+
+  .brand {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 900;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+
+  .subtitle {
+    font-style: italic;
+    color: var(--text-dim);
+    font-size: 1.05rem;
+    margin-top: 0.25rem;
+    letter-spacing: 0.05em;
+  }
+
+  .game-container {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+
+  @media (max-width: 640px) {
+    .game-container { grid-template-columns: 1fr; }
+  }
+
+  .panel {
+    background: var(--dark2);
+    border: 1px solid rgba(201,169,110,0.15);
+    border-radius: 2px;
+    padding: 1.25rem;
+    position: relative;
+  }
+
+  .panel::before {
+    content: '';
+    position: absolute;
+    top: 4px; left: 4px; right: 4px; bottom: 4px;
+    border: 1px solid rgba(201,169,110,0.06);
+    pointer-events: none;
+    border-radius: 1px;
+  }
+
+  .panel-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 0.7rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid rgba(201,169,110,0.15);
+  }
+
+  /* Stats bar */
+  .stats-bar {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+
+  .stat {
+    flex: 1;
+    min-width: 120px;
+    text-align: center;
+    background: var(--dark3);
+    border: 1px solid rgba(201,169,110,0.12);
+    padding: 0.75rem;
+    border-radius: 2px;
+  }
+
+  .stat-value {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.6rem;
+    color: var(--gold);
+    display: block;
+    line-height: 1;
+  }
+
+  .stat-label {
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--text-dim);
+    margin-top: 0.25rem;
+    display: block;
+  }
+
+  /* Orders queue */
+  .orders-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-height: 320px;
+    overflow-y: auto;
+  }
+
+  .orders-list::-webkit-scrollbar { width: 4px; }
+  .orders-list::-webkit-scrollbar-track { background: var(--dark); }
+  .orders-list::-webkit-scrollbar-thumb { background: var(--leather-dark); }
+
+  .order-card {
+    background: var(--dark3);
+    border: 1px solid rgba(201,169,110,0.1);
+    border-left: 3px solid var(--leather);
+    padding: 0.7rem 0.75rem;
+    border-radius: 1px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: border-color 0.2s;
+    cursor: default;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateX(-10px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  .order-card.urgent { border-left-color: #C9603A; }
+  .order-card.done { border-left-color: var(--success); opacity: 0.6; }
+
+  .order-product { font-size: 0.95rem; color: var(--cream); }
+  .order-meta { font-size: 0.8rem; color: var(--text-dim); margin-top: 0.15rem; font-style: italic; }
+
+  .timer-bar {
+    width: 100%;
+    height: 3px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 2px;
+    margin-top: 0.5rem;
+    overflow: hidden;
+  }
+
+  .timer-fill {
+    height: 100%;
+    background: var(--leather);
+    border-radius: 2px;
+    transition: width 0.5s linear, background-color 0.5s;
+  }
+
+  /* Workbench */
+  .workbench {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .bag-display {
+    background: var(--dark);
+    border: 1px solid rgba(201,169,110,0.12);
+    border-radius: 2px;
+    padding: 1.5rem;
+    text-align: center;
+    min-height: 160px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .bag-icon {
+    font-size: 4rem;
+    line-height: 1;
+    filter: drop-shadow(0 4px 12px rgba(139,69,19,0.4));
+    transition: transform 0.15s;
+  }
+
+  .bag-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--gold);
+    margin-top: 0.5rem;
+  }
+
+  .bag-step {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    font-style: italic;
+    margin-top: 0.25rem;
+  }
+
+  /* Progress steps */
+  .steps {
+    display: flex;
+    gap: 4px;
+    margin-top: 0.5rem;
+  }
+
+  .step-dot {
+    flex: 1;
+    height: 4px;
+    background: rgba(255,255,255,0.08);
+    border-radius: 2px;
+    transition: background 0.3s;
+  }
+
+  .step-dot.done { background: var(--leather); }
+  .step-dot.active { background: var(--gold); animation: pulse 0.8s ease infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.5; }
+  }
+
+  /* Action buttons */
+  .actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
+  }
+
+  .btn {
+    background: var(--dark3);
+    border: 1px solid rgba(201,169,110,0.2);
+    color: var(--text);
+    font-family: 'EB Garamond', serif;
+    font-size: 0.85rem;
+    letter-spacing: 0.1em;
+    padding: 0.6rem 0.75rem;
+    cursor: pointer;
+    border-radius: 1px;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .btn:hover:not(:disabled) {
+    background: var(--leather-dark);
+    border-color: var(--leather);
+    color: var(--cream);
+    transform: translateY(-1px);
+  }
+
+  .btn:active:not(:disabled) { transform: translateY(0); }
+
+  .btn:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  .btn-primary {
+    grid-column: 1 / -1;
+    background: var(--leather-dark);
+    border-color: var(--leather);
+    color: var(--cream);
+    font-size: 0.95rem;
+    padding: 0.75rem;
+  }
+
+  .btn-primary:hover:not(:disabled) {
+    background: var(--leather);
+    border-color: var(--gold);
+  }
+
+  .btn-ship {
+    grid-column: 1 / -1;
+    background: linear-gradient(135deg, #2A4A1A, #3A5A28);
+    border-color: #5A8A3A;
+    color: #A0D080;
+  }
+
+  .btn-ship:hover:not(:disabled) {
+    background: linear-gradient(135deg, #3A5A28, #4A7A36);
+  }
+
+  /* Completed shelf */
+  .shelf {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+  }
+
+  .shelf-item {
+    background: var(--dark3);
+    border: 1px solid rgba(90,138,58,0.3);
+    padding: 0.5rem 0.75rem;
+    border-radius: 1px;
+    font-size: 0.85rem;
+    color: #A0D080;
+    animation: popIn 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  @keyframes popIn {
+    from { opacity: 0; transform: scale(0.8); }
+    to { opacity: 1; transform: scale(1); }
+  }
+
+  /* Toast notifications */
+  .toasts {
+    position: fixed;
+    top: 1rem;
+    right: 1rem;
+    z-index: 999;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    pointer-events: none;
+  }
+
+  .toast {
+    background: var(--dark2);
+    border: 1px solid var(--leather);
+    border-left: 4px solid var(--gold);
+    padding: 0.6rem 1rem;
+    font-size: 0.85rem;
+    color: var(--gold);
+    border-radius: 1px;
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+    font-style: italic;
+  }
+
+  .toast.bad { border-left-color: var(--danger); color: #D08080; border-color: var(--danger); }
+
+  @keyframes toastIn { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: none; } }
+  @keyframes toastOut { to { opacity: 0; transform: translateX(20px); } }
+
+  /* Upgrade shop */
+  .upgrades {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .upgrade-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--dark3);
+    border: 1px solid rgba(201,169,110,0.1);
+    padding: 0.6rem 0.75rem;
+    border-radius: 1px;
+  }
+
+  .upgrade-info { font-size: 0.85rem; }
+  .upgrade-name { color: var(--cream); }
+  .upgrade-desc { font-size: 0.75rem; color: var(--text-dim); font-style: italic; }
+
+  .btn-upgrade {
+    background: var(--dark);
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'EB Garamond', serif;
+    font-size: 0.75rem;
+    padding: 0.3rem 0.6rem;
+    cursor: pointer;
+    border-radius: 1px;
+    white-space: nowrap;
+    transition: all 0.15s;
+    letter-spacing: 0.05em;
+  }
+
+  .btn-upgrade:hover:not(:disabled) { background: var(--leather-dark); color: var(--cream); }
+  .btn-upgrade:disabled { opacity: 0.3; cursor: not-allowed; }
+
+  /* Day/night indicator */
+  .day-badge {
+    display: inline-block;
+    background: var(--leather-dark);
+    border: 1px solid var(--leather);
+    color: var(--gold-light);
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.2rem 0.6rem;
+    border-radius: 1px;
+    margin-top: 0.5rem;
+  }
+
+  .no-orders {
+    color: var(--text-dim);
+    font-style: italic;
+    text-align: center;
+    padding: 1.5rem;
+    font-size: 0.9rem;
+  }
+
+  .full-width { grid-column: 1 / -1; }
+
+  /* Highlight click animation */
+  @keyframes click-flash {
+    0% { filter: drop-shadow(0 0 0px rgba(201,169,110,0)); }
+    50% { filter: drop-shadow(0 0 20px rgba(201,169,110,0.8)); }
+    100% { filter: drop-shadow(0 0 0px rgba(201,169,110,0)); }
+  }
+
+  .flash { animation: click-flash 0.4s ease; }
+
+  .reputation-bar {
+    width: 100%;
+    height: 6px;
+    background: rgba(255,255,255,0.05);
+    border-radius: 3px;
+    overflow: hidden;
+    margin-top: 0.5rem;
+  }
+
+  .reputation-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--leather), var(--gold));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">KASPERI</div>
+  <div class="subtitle">Laukkutehdas — Crafted in Finland</div>
+  <div class="day-badge" id="dayBadge">Päivä 1</div>
+</header>
+
+<div class="toasts" id="toasts"></div>
+
+<div class="game-container">
+
+  <!-- Stats -->
+  <div class="stats-bar">
+    <div class="stat">
+      <span class="stat-value" id="statMoney">€0</span>
+      <span class="stat-label">Kassa</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value" id="statCompleted">0</span>
+      <span class="stat-label">Toimitettu</span>
+    </div>
+    <div class="stat">
+      <span class="stat-value" id="statFailed">0</span>
+      <span class="stat-label">Myöhässä</span>
+    </div>
+    <div class="stat" style="flex: 2;">
+      <span class="stat-value" style="font-size:1rem; margin-bottom:0.25rem; display:block;">Maine</span>
+      <div class="reputation-bar">
+        <div class="reputation-fill" id="repBar" style="width:70%"></div>
+      </div>
+      <span class="stat-label" id="repLabel">Hyvä</span>
+    </div>
+  </div>
+
+  <!-- Orders -->
+  <div class="panel">
+    <div class="panel-title">📋 Tilausjonossa</div>
+    <div class="orders-list" id="ordersList">
+      <div class="no-orders">Odotetaan tilauksia...</div>
+    </div>
+  </div>
+
+  <!-- Workbench -->
+  <div class="panel">
+    <div class="panel-title">🔨 Työpiste</div>
+    <div class="workbench">
+      <div class="bag-display" id="bagDisplay">
+        <div style="color: var(--text-dim); font-style: italic; font-size: 0.9rem;">Valitse tilaus jonosta aloittaaksesi</div>
+      </div>
+      <div class="steps" id="stepsDisplay"></div>
+      <div class="actions" id="actionButtons">
+        <button class="btn" disabled onclick="doStep('leikkaa')">✂️ Leikkaa nahka</button>
+        <button class="btn" disabled onclick="doStep('ommel')">🪡 Ompele</button>
+        <button class="btn" disabled onclick="doStep('viimeistele')">🪄 Viimeistele</button>
+        <button class="btn" disabled onclick="doStep('tarkista')">🔍 Tarkista laatu</button>
+        <button class="btn btn-ship" id="shipBtn" disabled onclick="shipBag()">📦 Pakkaa & Lähetä</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Completed -->
+  <div class="panel full-width" id="shelfPanel" style="display:none">
+    <div class="panel-title">✅ Valmiit — Odottaa lähetystä</div>
+    <div class="shelf" id="shelf"></div>
+  </div>
+
+  <!-- Upgrades -->
+  <div class="panel full-width">
+    <div class="panel-title">⚙️ Parannukset</div>
+    <div class="upgrades" id="upgradesList"></div>
+  </div>
+
+</div>
+
+<script>
+const PRODUCTS = [
+  { name: 'Leather Backpack', emoji: '🎒', price: 320, steps: ['leikkaa','ommel','viimeistele','tarkista'], time: 80 },
+  { name: 'Leather Bag', emoji: '👜', price: 240, steps: ['leikkaa','ommel','tarkista'], time: 65 },
+  { name: 'Belt', emoji: '👝', price: 95, steps: ['leikkaa','viimeistele'], time: 40 },
+  { name: 'Knife Sheath', emoji: '🗡️', price: 85, steps: ['leikkaa','ommel'], time: 35 },
+  { name: 'Messenger Bag', emoji: '💼', price: 280, steps: ['leikkaa','ommel','viimeistele','tarkista'], time: 75 },
+];
+
+const STEP_NAMES = {
+  leikkaa: 'Leikataan nahka',
+  ommel: 'Ommellaan',
+  viimeistele: 'Viimeistellään',
+  tarkista: 'Tarkistetaan laatu'
+};
+
+const CUSTOMERS = ['Helsinki asiakas','Turku asiakas','Tampere asiakas','Oulu asiakas','Rovaniemi asiakas','Berlin asiakas','Stockholm asiakas','Tokyo asiakas'];
+
+const UPGRADES = [
+  { id: 'knife', name: 'Terävämmät leikkuuterät', desc: 'Leikkausvaihe 30% nopeampi', cost: 500, bought: false, effect: () => { game.speedBonus += 0.15; } },
+  { id: 'machine', name: 'Teollinen ompelukone', desc: 'Ompeluvaihe 50% nopeampi', cost: 800, bought: false, effect: () => { game.speedBonus += 0.2; } },
+  { id: 'helper', name: 'Apukädet pajaan', desc: 'Jonopaikkoja +2', cost: 600, bought: false, effect: () => { game.maxOrders += 2; } },
+  { id: 'wax', name: 'Premium Leather Wax', desc: '+20% hinta kaikista tuotteista', cost: 400, bought: false, effect: () => { game.priceBonus += 0.2; } },
+  { id: 'reputation', name: 'Markkinointikampanja', desc: 'Tilauksia tulee 40% tiheämmin', cost: 700, bought: false, effect: () => { game.orderInterval *= 0.6; } },
+];
+
+const game = {
+  money: 0,
+  completed: 0,
+  failed: 0,
+  reputation: 70,
+  day: 1,
+  orders: [],
+  currentOrder: null,
+  currentStep: 0,
+  readyBags: [],
+  speedBonus: 0,
+  priceBonus: 0,
+  maxOrders: 4,
+  orderInterval: 18000,
+  orderTimer: null,
+  dayTimer: null,
+  orderIdCounter: 0,
+};
+
+function init() {
+  renderUpgrades();
+  scheduleOrder();
+  game.dayTimer = setInterval(() => {
+    game.day++;
+    document.getElementById('dayBadge').textContent = `Päivä ${game.day}`;
+    // Increase difficulty
+    if (game.day % 4 === 0 && game.orderInterval > 9000) {
+      game.orderInterval = Math.max(9000, game.orderInterval * 0.88);
+    }
+    toast(`Päivä ${game.day} alkaa — uusia tilauksia odotettavissa!`);
+  }, 30000);
+  // Initial orders — rauhallinen alku
+  setTimeout(spawnOrder, 4000);
+  setTimeout(spawnOrder, 14000);
+}
+
+function scheduleOrder() {
+  clearTimeout(game.orderTimer);
+  game.orderTimer = setTimeout(() => {
+    spawnOrder();
+    scheduleOrder();
+  }, game.orderInterval + Math.random() * 4000);
+}
+
+function spawnOrder() {
+  if (game.orders.length >= game.maxOrders) return;
+  const product = PRODUCTS[Math.floor(Math.random() * PRODUCTS.length)];
+  const customer = CUSTOMERS[Math.floor(Math.random() * CUSTOMERS.length)];
+  const order = {
+    id: ++game.orderIdCounter,
+    product: { ...product },
+    customer,
+    timeLeft: product.time,
+    totalTime: product.time,
+    urgent: Math.random() < 0.25,
+  };
+  if (order.urgent) {
+    order.timeLeft = Math.floor(order.product.time * 0.7);
+    order.totalTime = order.timeLeft;
+    order.product.price = Math.round(order.product.price * 1.5);
+  }
+  game.orders.push(order);
+  renderOrders();
+  startOrderTimer(order);
+}
+
+function startOrderTimer(order) {
+  const interval = setInterval(() => {
+    if (!game.orders.find(o => o.id === order.id)) { clearInterval(interval); return; }
+    order.timeLeft--;
+    renderOrders();
+    if (order.timeLeft <= 0) {
+      clearInterval(interval);
+      failOrder(order);
+    }
+  }, 1000);
+  order._interval = interval;
+}
+
+function failOrder(order) {
+  game.orders = game.orders.filter(o => o.id !== order.id);
+  game.failed++;
+  game.reputation = Math.max(0, game.reputation - 10);
+  if (game.currentOrder && game.currentOrder.id === order.id) {
+    game.currentOrder = null;
+    game.currentStep = 0;
+    renderWorkbench();
+  }
+  updateStats();
+  renderOrders();
+  toast(`❌ Tilaus myöhässä! ${order.customer} peruutti.`, true);
+}
+
+function selectOrder(orderId) {
+  if (game.currentOrder) return;
+  const order = game.orders.find(o => o.id === orderId);
+  if (!order) return;
+  game.currentOrder = order;
+  game.currentStep = 0;
+  renderWorkbench();
+}
+
+function doStep(step) {
+  if (!game.currentOrder) return;
+  const steps = game.currentOrder.product.steps;
+  if (steps[game.currentStep] !== step) {
+    toast('Väärä järjestys! Tee vaiheet oikeassa järjestyksessä.', true);
+    return;
+  }
+  const bagDisplay = document.querySelector('#bagDisplay .bag-icon');
+  if (bagDisplay) { bagDisplay.classList.add('flash'); setTimeout(() => bagDisplay.classList.remove('flash'), 400); }
+  
+  game.currentStep++;
+  renderWorkbench();
+
+  if (game.currentStep >= steps.length) {
+    // Ready to ship
+    document.getElementById('shipBtn').disabled = false;
+    document.querySelector('#bagDisplay .bag-step').textContent = 'Valmis pakkattavaksi!';
+    document.querySelector('#bagDisplay .bag-step').style.color = '#A0D080';
+  }
+}
+
+function shipBag() {
+  if (!game.currentOrder) return;
+  const order = game.currentOrder;
+  clearInterval(order._interval);
+  
+  const price = Math.round(order.product.price * (1 + game.priceBonus));
+  game.money += price;
+  game.completed++;
+  game.reputation = Math.min(100, game.reputation + 5);
+  
+  // Add to shelf briefly
+  game.readyBags.push({ name: order.product.name, emoji: order.product.emoji, price });
+  renderShelf();
+  
+  game.orders = game.orders.filter(o => o.id !== order.id);
+  game.currentOrder = null;
+  game.currentStep = 0;
+  
+  updateStats();
+  renderOrders();
+  renderWorkbench();
+  toast(`📦 ${order.product.name} toimitettu! +€${price}`);
+  
+  setTimeout(() => {
+    game.readyBags.pop();
+    renderShelf();
+  }, 5000);
+}
+
+function renderOrders() {
+  const list = document.getElementById('ordersList');
+  if (game.orders.length === 0) {
+    list.innerHTML = '<div class="no-orders">Odotetaan tilauksia...</div>';
+    return;
+  }
+  list.innerHTML = game.orders.map(order => {
+    const pct = (order.timeLeft / order.totalTime) * 100;
+    const barColor = pct > 50 ? 'var(--leather)' : pct > 25 ? '#C9803A' : '#C9403A';
+    const isSelected = game.currentOrder && game.currentOrder.id === order.id;
+    return `
+      <div class="order-card ${order.urgent ? 'urgent' : ''}" 
+           onclick="selectOrder(${order.id})" 
+           style="cursor:${game.currentOrder ? 'not-allowed' : 'pointer'}; ${isSelected ? 'border-left-color: var(--gold); background: rgba(201,169,110,0.05)' : ''}">
+        <div style="flex:1">
+          <div class="order-product">${order.product.emoji} ${order.product.name} ${order.urgent ? '🔴 KIIREELLINEN' : ''}</div>
+          <div class="order-meta">${order.customer} — €${Math.round(order.product.price * (1 + game.priceBonus))}</div>
+          <div class="timer-bar">
+            <div class="timer-fill" style="width:${pct}%; background-color:${barColor}"></div>
+          </div>
+        </div>
+        <div style="margin-left:0.75rem; text-align:right; font-size:0.8rem; color:var(--text-dim)">${order.timeLeft}s</div>
+      </div>
+    `;
+  }).join('');
+}
+
+function renderWorkbench() {
+  const display = document.getElementById('bagDisplay');
+  const stepsEl = document.getElementById('stepsDisplay');
+  const buttons = document.querySelectorAll('.actions .btn:not(#shipBtn)');
+  const shipBtn = document.getElementById('shipBtn');
+
+  if (!game.currentOrder) {
+    display.innerHTML = '<div style="color: var(--text-dim); font-style: italic; font-size: 0.9rem;">Valitse tilaus jonosta aloittaaksesi</div>';
+    stepsEl.innerHTML = '';
+    buttons.forEach(b => b.disabled = true);
+    shipBtn.disabled = true;
+    return;
+  }
+
+  const order = game.currentOrder;
+  const steps = order.product.steps;
+  const isDone = game.currentStep >= steps.length;
+  const currentStepName = isDone ? 'Valmis!' : STEP_NAMES[steps[game.currentStep]];
+
+  display.innerHTML = `
+    <div class="bag-icon">${order.product.emoji}</div>
+    <div class="bag-name">${order.product.name}</div>
+    <div class="bag-step">${currentStepName}</div>
+    <div style="margin-top:0.5rem; font-size:0.75rem; color:var(--text-dim)">${order.customer}</div>
+  `;
+
+  stepsEl.innerHTML = steps.map((s, i) => `
+    <div class="step-dot ${i < game.currentStep ? 'done' : i === game.currentStep ? 'active' : ''}"></div>
+  `).join('');
+
+  buttons.forEach(b => {
+    const step = b.getAttribute('onclick').match(/'(\w+)'/)[1];
+    b.disabled = isDone || steps[game.currentStep] !== step;
+  });
+  shipBtn.disabled = !isDone;
+}
+
+function renderShelf() {
+  const panel = document.getElementById('shelfPanel');
+  const shelf = document.getElementById('shelf');
+  if (game.readyBags.length === 0) { panel.style.display = 'none'; return; }
+  panel.style.display = 'block';
+  shelf.innerHTML = game.readyBags.map(b => `
+    <div class="shelf-item">${b.emoji} ${b.name} <span style="color:var(--gold); margin-left:0.3rem">+€${b.price}</span></div>
+  `).join('');
+}
+
+function renderUpgrades() {
+  const list = document.getElementById('upgradesList');
+  list.innerHTML = UPGRADES.map(u => `
+    <div class="upgrade-item" id="upg-${u.id}">
+      <div class="upgrade-info">
+        <div class="upgrade-name">${u.name}</div>
+        <div class="upgrade-desc">${u.desc}</div>
+      </div>
+      <button class="btn-upgrade" id="btn-upg-${u.id}" onclick="buyUpgrade('${u.id}')" ${u.bought ? 'disabled' : ''}>
+        ${u.bought ? '✓ Ostettu' : `€${u.cost}`}
+      </button>
+    </div>
+  `).join('');
+}
+
+function buyUpgrade(id) {
+  const upgrade = UPGRADES.find(u => u.id === id);
+  if (!upgrade || upgrade.bought) return;
+  if (game.money < upgrade.cost) { toast('Ei tarpeeksi rahaa!', true); return; }
+  game.money -= upgrade.cost;
+  upgrade.bought = true;
+  upgrade.effect();
+  updateStats();
+  renderUpgrades();
+  toast(`✨ ${upgrade.name} ostettu!`);
+}
+
+function updateStats() {
+  document.getElementById('statMoney').textContent = `€${game.money}`;
+  document.getElementById('statCompleted').textContent = game.completed;
+  document.getElementById('statFailed').textContent = game.failed;
+  
+  const rep = game.reputation;
+  document.getElementById('repBar').style.width = rep + '%';
+  const labels = [[80,'Erinomainen'],[60,'Hyvä'],[40,'Kohtalainen'],[20,'Heikko'],[0,'Huono']];
+  const label = labels.find(([threshold]) => rep >= threshold);
+  document.getElementById('repLabel').textContent = label ? label[1] : 'Huono';
+  
+  // Update upgrade buttons
+  UPGRADES.forEach(u => {
+    const btn = document.getElementById(`btn-upg-${u.id}`);
+    if (btn && !u.bought) btn.disabled = game.money < u.cost;
+  });
+}
+
+function toast(msg, bad = false) {
+  const div = document.createElement('div');
+  div.className = 'toast' + (bad ? ' bad' : '');
+  div.textContent = msg;
+  document.getElementById('toasts').appendChild(div);
+  setTimeout(() => div.remove(), 3200);
+}
+
+init();
+</script>
+</body>
+</html>
