@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Resourcing Rush — 4 Weeks</title>
+  <style>
+    :root{
+      --bg:#0b1220;
+      --panel:#111a2f;
+      --panel2:#0f1730;
+      --card:#0f1a34;
+      --stroke:rgba(255,255,255,.10);
+      --stroke2:rgba(255,255,255,.16);
+      --text:rgba(255,255,255,.92);
+      --muted:rgba(255,255,255,.62);
+      --good:#42f59e;
+      --warn:#ffcc66;
+      --bad:#ff5b6e;
+      --accent:#7aa7ff;
+      --accent2:#9a7bff;
+      --shadow: 0 18px 50px rgba(0,0,0,.35);
+      --radius: 16px;
+      --radius2: 20px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji";
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--text);
+      background: radial-gradient(900px 500px at 20% 0%, rgba(122,167,255,.18), transparent 60%),
+                  radial-gradient(700px 450px at 90% 20%, rgba(154,123,255,.16), transparent 55%),
+                  radial-gradient(900px 600px at 60% 110%, rgba(66,245,158,.12), transparent 55%),
+                  var(--bg);
+      min-height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+    }
+    .app{
+      width:min(1080px, 100%);
+      background: linear-gradient(180deg, rgba(17,26,47,.92), rgba(15,23,48,.88));
+      border:1px solid var(--stroke);
+      border-radius:24px;
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+    header{
+      padding:20px 20px 14px;
+      border-bottom:1px solid var(--stroke);
+      background: linear-gradient(180deg, rgba(255,255,255,.06), transparent);
+    }
+    .topline{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:14px;
+      flex-wrap:wrap;
+    }
+    .brand{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      min-width:260px;
+    }
+    .brand h1{
+      margin:0;
+      font-size:18px;
+      letter-spacing:.2px;
+      font-weight:700;
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .pill{
+      font-size:12px;
+      padding:4px 10px;
+      border-radius:999px;
+      border:1px solid var(--stroke2);
+      color:var(--muted);
+      background: rgba(255,255,255,.04);
+    }
+    .desc{
+      margin:0;
+      color:var(--muted);
+      font-size:13px;
+      line-height:1.35;
+      max-width:620px;
+    }
+    .controls{
+      display:flex;
+      gap:10px;
+      align-items:center;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+    }
+    button{
+      appearance:none;
+      border:1px solid var(--stroke2);
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+      border-radius: 999px;
+      padding:10px 14px;
+      font-weight:650;
+      cursor:pointer;
+      transition: transform .06s ease, background .2s ease, border .2s ease;
+      font-size:13px;
+      line-height:1;
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+    }
+    button:hover{ background: rgba(255,255,255,.10); border-color: rgba(255,255,255,.22); }
+    button:active{ transform: translateY(1px); }
+    button.primary{
+      border-color: rgba(122,167,255,.55);
+      background: linear-gradient(180deg, rgba(122,167,255,.28), rgba(122,167,255,.12));
+    }
+    button.danger{
+      border-color: rgba(255,91,110,.55);
+      background: linear-gradient(180deg, rgba(255,91,110,.22), rgba(255,91,110,.10));
+    }
+    .content{
+      display:grid;
+      grid-template-columns: 1.25fr .75fr;
+      gap:16px;
+      padding:16px;
+    }
+    @media (max-width: 980px){
+      .content{ grid-template-columns:1fr; }
+    }
+    .panel{
+      border:1px solid var(--stroke);
+      border-radius: var(--radius2);
+      background: linear-gradient(180deg, rgba(255,255,255,.04), transparent);
+      overflow:hidden;
+    }
+    .panelHead{
+      padding:14px 14px 10px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      border-bottom:1px solid var(--stroke);
+      background: rgba(255,255,255,.03);
+    }
+    .panelHead h2{
+      margin:0;
+      font-size:14px;
+      letter-spacing:.2px;
+    }
+    .panelHead .sub{
+      color:var(--muted);
+      font-size:12px;
+      font-family: var(--mono);
+    }
+    .panelBody{ padding:14px; }
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:10px;
+    }
+    @media (max-width: 980px){
+      .stats{ grid-template-columns: repeat(2, 1fr); }
+    }
+    .stat{
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--stroke);
+      border-radius: 14px;
+      padding:12px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .stat .label{
+      font-size:12px;
+      color:var(--muted);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:8px;
+    }
+    .stat .value{
+      font-size:18px;
+      font-weight:800;
+      letter-spacing:.2px;
+    }
+    .tiny{
+      font-size:11px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .bar{
+      height:8px;
+      border-radius:999px;
+      background: rgba(255,255,255,.08);
+      overflow:hidden;
+      border:1px solid rgba(255,255,255,.06);
+    }
+    .bar > i{
+      display:block;
+      height:100%;
+      width:50%;
+      background: linear-gradient(90deg, rgba(122,167,255,.9), rgba(154,123,255,.9));
+      border-radius:999px;
+    }
+    .bar.good > i{ background: linear-gradient(90deg, rgba(66,245,158,.95), rgba(122,167,255,.75)); }
+    .bar.warn > i{ background: linear-gradient(90deg, rgba(255,204,102,.95), rgba(122,167,255,.55)); }
+    .bar.bad > i{ background: linear-gradient(90deg, rgba(255,91,110,.95), rgba(255,204,102,.55)); }
+    .decisionGrid{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:12px;
+      margin-top:12px;
+    }
+    @media (max-width: 980px){
+      .decisionGrid{ grid-template-columns:1fr; }
+    }
+    .card{
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      min-height: 260px;
+    }
+    .cardHead{
+      padding:12px 12px 10px;
+      border-bottom:1px solid var(--stroke);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      background: rgba(255,255,255,.03);
+    }
+    .cardHead .title{
+      font-weight:800;
+      font-size:13px;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .tag{
+      font-family: var(--mono);
+      font-size:11px;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid var(--stroke2);
+      color: var(--muted);
+      background: rgba(255,255,255,.02);
+    }
+    .options{
+      padding:10px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      flex:1;
+    }
+    .opt{
+      padding:10px;
+      border-radius: 14px;
+      border:1px solid var(--stroke);
+      background: rgba(0,0,0,.10);
+      cursor:pointer;
+      transition: border .2s ease, transform .06s ease, background .2s ease;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .opt:hover{ border-color: rgba(255,255,255,.22); background: rgba(255,255,255,.04); }
+    .opt:active{ transform: translateY(1px); }
+    .opt.selected{
+      border-color: rgba(122,167,255,.60);
+      background: linear-gradient(180deg, rgba(122,167,255,.16), rgba(0,0,0,.10));
+    }
+    .opt .name{
+      font-weight:800;
+      font-size:13px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+    .opt .hint{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      margin-top:2px;
+    }
+    .chip{
+      font-family: var(--mono);
+      font-size:11px;
+      padding:3px 8px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.03);
+      color: rgba(255,255,255,.70);
+    }
+    .chip.good{ border-color: rgba(66,245,158,.35); color: rgba(66,245,158,.85); }
+    .chip.warn{ border-color: rgba(255,204,102,.35); color: rgba(255,204,102,.90); }
+    .chip.bad{ border-color: rgba(255,91,110,.35); color: rgba(255,91,110,.90); }
+
+    .feed{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .log{
+      background: rgba(255,255,255,.03);
+      border:1px solid var(--stroke);
+      border-radius: var(--radius);
+      padding:12px;
+    }
+    .log .row{
+      display:flex;
+      gap:10px;
+      align-items:flex-start;
+      justify-content:space-between;
+    }
+    .log .title{
+      font-weight:850;
+      font-size:13px;
+      margin:0;
+      letter-spacing:.2px;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .log .meta{
+      font-family: var(--mono);
+      font-size:11px;
+      color:var(--muted);
+      white-space:nowrap;
+    }
+    .log p{
+      margin:8px 0 0;
+      color: rgba(255,255,255,.74);
+      font-size:12.5px;
+      line-height:1.45;
+    }
+    .callout{
+      margin-top:10px;
+      padding:12px;
+      border-radius: 16px;
+      border:1px dashed rgba(122,167,255,.45);
+      background: rgba(122,167,255,.08);
+      color: rgba(255,255,255,.82);
+      font-size:12.5px;
+      line-height:1.45;
+    }
+
+    .footerBar{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      margin-top:12px;
+    }
+    .weekBadge{
+      font-family: var(--mono);
+      font-size:12px;
+      color: var(--muted);
+      display:flex;
+      gap:8px;
+      align-items:center;
+    }
+    .dot{
+      width:10px; height:10px; border-radius: 999px; background: rgba(255,255,255,.16);
+      border:1px solid rgba(255,255,255,.18);
+    }
+    .dot.on{ background: rgba(122,167,255,.75); border-color: rgba(122,167,255,.8); }
+    .modalWrap{
+      position:fixed;
+      inset:0;
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:24px;
+      background: rgba(0,0,0,.55);
+      backdrop-filter: blur(4px);
+      z-index:50;
+    }
+    .modal{
+      width:min(920px, 100%);
+      border-radius: 22px;
+      border:1px solid rgba(255,255,255,.14);
+      background: linear-gradient(180deg, rgba(17,26,47,.98), rgba(12,18,32,.98));
+      box-shadow: 0 30px 90px rgba(0,0,0,.55);
+      overflow:hidden;
+    }
+    .modalHead{
+      padding:16px 16px 12px;
+      border-bottom:1px solid rgba(255,255,255,.10);
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .modalHead h3{ margin:0; font-size:16px; letter-spacing:.2px; }
+    .modalBody{ padding:16px; }
+    .grid2{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    @media (max-width: 980px){ .grid2{ grid-template-columns:1fr; } }
+    .scoreCard{
+      border:1px solid rgba(255,255,255,.10);
+      border-radius: 18px;
+      padding:14px;
+      background: rgba(255,255,255,.03);
+    }
+    .scoreCard h4{ margin:0 0 10px; font-size:13px; color:rgba(255,255,255,.86); letter-spacing:.2px; }
+    .scoreRow{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:8px 0;
+      border-top:1px solid rgba(255,255,255,.08);
+      font-family: var(--mono);
+      font-size:12px;
+      color: rgba(255,255,255,.78);
+    }
+    .scoreRow:first-of-type{ border-top:none; }
+    .kpi{
+      font-weight:850;
+      color: rgba(255,255,255,.92);
+    }
+    .delta.good{ color: rgba(66,245,158,.92); }
+    .delta.warn{ color: rgba(255,204,102,.92); }
+    .delta.bad{ color: rgba(255,91,110,.92); }
+    .cta{
+      margin-top:12px;
+      padding:12px;
+      border-radius: 16px;
+      border:1px solid rgba(66,245,158,.25);
+      background: rgba(66,245,158,.08);
+      color: rgba(255,255,255,.86);
+      line-height:1.45;
+      font-size:12.8px;
+    }
+    a{ color: rgba(122,167,255,.95); text-decoration:none; }
+    a:hover{ text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header>
+      <div class="topline">
+        <div class="brand">
+          <h1>
+            Resourcing Rush <span class="pill">4-week mini-sim</span>
+          </h1>
+          <p class="desc" id="subtitle">
+            Run a consultancy for four weeks. Make 3 decisions per week. Try not to lose deals to faster competitors.
+          </p>
+        </div>
+        <div class="controls">
+          <button id="btnHow">How it works</button>
+          <button class="primary" id="btnNew">New run</button>
+          <button class="danger" id="btnReset">Reset</button>
+        </div>
+      </div>
+    </header>
+
+    <div class="content">
+      <!-- Main: KPIs + Decisions -->
+      <section class="panel">
+        <div class="panelHead">
+          <h2 id="modeTitle">Mode: Chaos (no operating platform)</h2>
+          <div class="sub" id="weekLabel">WEEK 1 / 4</div>
+        </div>
+        <div class="panelBody">
+          <div class="stats">
+            <div class="stat">
+              <div class="label">
+                <span>Utilization</span>
+                <span id="utilText" class="kpi">72%</span>
+              </div>
+              <div class="bar" id="utilBar"><i></i></div>
+              <div class="tiny" id="utilHint">Target: 75–85% (too low = bench, too high = burnout)</div>
+            </div>
+
+            <div class="stat">
+              <div class="label">
+                <span>Margin</span>
+                <span id="marginText" class="kpi">€ 24.0k</span>
+              </div>
+              <div class="bar" id="marginBar"><i></i></div>
+              <div class="tiny" id="marginHint">This run is 4 weeks. Protect delivery, price, and scope.</div>
+            </div>
+
+            <div class="stat">
+              <div class="label">
+                <span>Pipeline health</span>
+                <span id="pipeText" class="kpi">58</span>
+              </div>
+              <div class="bar" id="pipeBar"><i></i></div>
+              <div class="tiny" id="pipeHint">Higher = better odds to win next deals.</div>
+            </div>
+
+            <div class="stat">
+              <div class="label">
+                <span>Chaos</span>
+                <span id="chaosText" class="kpi">55</span>
+              </div>
+              <div class="bar" id="chaosBar"><i></i></div>
+              <div class="tiny" id="chaosHint">Chaos drives surprises, rework and missed timing.</div>
+            </div>
+          </div>
+
+          <div class="decisionGrid" id="decisionGrid">
+            <!-- cards injected -->
+          </div>
+
+          <div class="footerBar">
+            <div class="weekBadge" id="weekDots">
+              <span class="pill" id="decisionStatus">Pick 3 decisions to continue</span>
+              <span style="display:flex; gap:6px; align-items:center;">
+                <span class="dot on" id="d1"></span>
+                <span class="dot" id="d2"></span>
+                <span class="dot" id="d3"></span>
+                <span class="dot" id="d4"></span>
+              </span>
+            </div>
+            <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap; justify-content:flex-end;">
+              <button id="btnAuto">Auto-pick (safe)</button>
+              <button class="primary" id="btnNext" disabled>Apply week</button>
+            </div>
+          </div>
+
+          <div class="callout" id="callout">
+            Tip: In Chaos mode, the same decision can backfire because you don’t see the full picture in time.
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: News feed -->
+      <aside class="panel">
+        <div class="panelHead">
+          <h2>Ops feed</h2>
+          <div class="sub" id="feedSub">Events & consequences</div>
+        </div>
+        <div class="panelBody">
+          <div class="feed" id="feed"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Modal: How it works / Results -->
+  <div class="modalWrap" id="modalWrap" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modalHead">
+        <h3 id="modalTitle">How it works</h3>
+        <button id="btnClose">Close</button>
+      </div>
+      <div class="modalBody" id="modalBody"></div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // ---------- Helpers ----------
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+  const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+  const fmtEuro = (k) => {
+    const v = Math.round(k * 1000);
+    return new Intl.NumberFormat("en-IE").format(v).replace(/,/g, " ");
+  };
+  const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+  const sign = (n) => (n >= 0 ? "+" : "−") + Math.abs(n);
+
+  // ---------- Game Data ----------
+  const MODES = {
+    chaos: {
+      key: "chaos",
+      name: "Chaos (no operating platform)",
+      subtitle: "You run on spreadsheets, DMs and gut feel. Data arrives late. Surprises are expensive.",
+      baseChaos: 55,
+      surpriseChance: 0.70,
+      surpriseImpactMult: 1.25,
+      visibilityShield: 0.0
+    },
+    flow: {
+      key: "flow",
+      name: "Flow (with Agileday operating platform)",
+      subtitle: "You have visibility across people, projects, pipeline and finance. Fewer surprises. Faster decisions.",
+      baseChaos: 28,
+      surpriseChance: 0.35,
+      surpriseImpactMult: 0.85,
+      visibilityShield: 0.18
+    }
+  };
+
+  // Decisions: each card has 3 options with stat deltas.
+  // Stats: util (0..100), marginK (k€), pipe (0..100), chaos (0..100)
+  const DECISIONS = [
+    {
+      id: "staffing",
+      title: "Staffing",
+      tag: "capacity",
+      icon: "👥",
+      options: [
+        {
+          id: "staff_A",
+          name: "Load delivery to 90%",
+          hint: "Maximize billable work now. Risk: burnout + less agility for new starts.",
+          deltas: { util:+10, marginK:+6, pipe:-6, chaos:+6 },
+          chips: [{t:"util +",c:"good"},{t:"margin +",c:"good"},{t:"burnout risk",c:"warn"}]
+        },
+        {
+          id: "staff_B",
+          name: "Keep buffer for sales starts",
+          hint: "Slightly lower utilization now, but you can start deals faster.",
+          deltas: { util:-4, marginK:+2, pipe:+8, chaos:-2 },
+          chips: [{t:"pipe +",c:"good"},{t:"faster starts",c:"good"},{t:"util −",c:"warn"}]
+        },
+        {
+          id: "staff_C",
+          name: "Invest in skills & profiles",
+          hint: "Spend time on competence, CVs and bench hygiene. Pays off in deal speed.",
+          deltas: { util:-6, marginK:-1, pipe:+10, chaos:-6 },
+          chips: [{t:"visibility +",c:"good"},{t:"chaos −",c:"good"},{t:"short-term −",c:"warn"}]
+        }
+      ]
+    },
+    {
+      id: "sales",
+      title: "Sales",
+      tag: "pipeline",
+      icon: "📈",
+      options: [
+        {
+          id: "sales_A",
+          name: "Push a proposal today",
+          hint: "Aggressive closing. Good if delivery is ready. Bad if it isn’t.",
+          deltas: { util:+2, marginK:+3, pipe:+4, chaos:+5 },
+          chips: [{t:"win fast",c:"good"},{t:"scope risk",c:"warn"}]
+        },
+        {
+          id: "sales_B",
+          name: "Qualify & sharpen ICP",
+          hint: "Fewer random pursuits. Higher quality pipeline and less wasted effort.",
+          deltas: { util:-1, marginK:+2, pipe:+6, chaos:-3 },
+          chips: [{t:"waste −",c:"good"},{t:"pipe +",c:"good"}]
+        },
+        {
+          id: "sales_C",
+          name: "Upsell an existing client",
+          hint: "Fast margin if you can prove value and capacity. Needs clarity.",
+          deltas: { util:+1, marginK:+4, pipe:+2, chaos:+1 },
+          chips: [{t:"margin +",c:"good"},{t:"needs insight",c:"warn"}]
+        }
+      ]
+    },
+    {
+      id: "ops",
+      title: "Ops & visibility",
+      tag: "signal",
+      icon: "🧭",
+      options: [
+        {
+          id: "ops_A",
+          name: "Excel + Slack + vibes",
+          hint: "Quick and familiar. Also: fragile, late, and hard to scale.",
+          deltas: { util:0, marginK:0, pipe:-2, chaos:+10 },
+          chips: [{t:"chaos ++",c:"bad"},{t:"fast now",c:"warn"}]
+        },
+        {
+          id: "ops_B",
+          name: "One dashboard + weekly checks",
+          hint: "Better signal, but still delayed and disconnected across teams.",
+          deltas: { util:+1, marginK:+1, pipe:+1, chaos:+2 },
+          chips: [{t:"signal +",c:"good"},{t:"still partial",c:"warn"}]
+        },
+        {
+          id: "ops_C",
+          name: "Agileday: one operating view",
+          hint: "Capacity, pipeline, delivery and finance connected. Alerts > surprises.",
+          deltas: { util:+2, marginK:+2, pipe:+4, chaos:-12 },
+          chips: [{t:"chaos −−",c:"good"},{t:"faster decisions",c:"good"}]
+        }
+      ]
+    }
+  ];
+
+  // Events that can trigger each week (in addition to decision deltas)
+  // Each event has: title, textChaos, textFlow, impact (deltas) and a condition/hook.
+  const EVENTS = [
+    {
+      key: "cv_request",
+      title: "Client asks for CVs in 2 hours",
+      textChaos: "You scramble across files and old PDFs. Response is late. The deal cools down.",
+      textFlow: "Profiles and CVs are ready. You send them fast. The deal warms up.",
+      baseImpact: { pipe:-10, marginK:-2, chaos:+4 },
+      flowImpact: { pipe:+6, marginK:+1, chaos:-2 }
+    },
+    {
+      key: "scope_creep",
+      title: "Scope creep sneaks in",
+      textChaos: "You notice it after invoices. Margin drops, and the team is annoyed.",
+      textFlow: "You catch it early and renegotiate. Margin stays healthy.",
+      baseImpact: { marginK:-6, chaos:+6 },
+      flowImpact: { marginK:-1, chaos:-1 }
+    },
+    {
+      key: "bench_surprise",
+      title: "Unexpected bench next week",
+      textChaos: "A start date slips. Two consultants land on the bench.",
+      textFlow: "You see the gap early and move people proactively.",
+      baseImpact: { util:-8, marginK:-3, chaos:+4, pipe:-2 },
+      flowImpact: { util:-2, marginK:-1, chaos:-2, pipe:+2 }
+    },
+    {
+      key: "burnout",
+      title: "Key person is at risk of burnout",
+      textChaos: "No early warning. Sick leave hits during delivery.",
+      textFlow: "You rebalance workload in time. Delivery continues.",
+      baseImpact: { util:-6, marginK:-4, chaos:+5 },
+      flowImpact: { util:-2, marginK:-1, chaos:-2 }
+    },
+    {
+      key: "fast_competitor",
+      title: "Competitor responds faster",
+      textChaos: "They have answers before you do. You lose momentum and possibly the deal.",
+      textFlow: "You match their pace with clean data. The deal stays in play.",
+      baseImpact: { pipe:-12, marginK:-2, chaos:+3 },
+      flowImpact: { pipe:+2, marginK:0, chaos:-1 }
+    },
+    {
+      key: "delivery_win",
+      title: "Delivery review goes great",
+      textChaos: "You did well despite the noise. Client trust improves.",
+      textFlow: "Clear ownership and visibility makes it repeatable. Referrals appear.",
+      baseImpact: { pipe:+4, marginK:+2, chaos:-2 },
+      flowImpact: { pipe:+6, marginK:+3, chaos:-3 }
+    }
+  ];
+
+  // ---------- State ----------
+  const initial = () => ({
+    runId: Math.random().toString(16).slice(2),
+    week: 1,
+    mode: "chaos",
+    stats: { util:72, marginK:24, pipe:58, chaos: MODES.chaos.baseChaos },
+    picked: { staffing:null, sales:null, ops:null },
+    feed: [],
+    history: {
+      chaos: null,
+      flow: null
+    }
+  });
+
+  let S = initial();
+
+  // ---------- Rendering ----------
+  function setBar(el, value, kindAuto=true){
+    const bar = $(el);
+    const pct = clamp(value, 0, 100);
+    bar.querySelector("i").style.width = pct + "%";
+    if(!kindAuto) return;
+    bar.classList.remove("good","warn","bad");
+    // For util, pipe, chaos, margin bar is relative.
+    // Here we set by value thresholds.
+    if(el === "utilBar"){
+      // ideal 75-85
+      if(pct >= 75 && pct <= 85) bar.classList.add("good");
+      else if(pct >= 68 && pct <= 92) bar.classList.add("warn");
+      else bar.classList.add("bad");
+    } else if(el === "pipeBar"){
+      if(pct >= 70) bar.classList.add("good");
+      else if(pct >= 45) bar.classList.add("warn");
+      else bar.classList.add("bad");
+    } else if(el === "chaosBar"){
+      // low chaos good
+      if(pct <= 30) bar.classList.add("good");
+      else if(pct <= 55) bar.classList.add("warn");
+      else bar.classList.add("bad");
+    } else if(el === "marginBar"){
+      // handled elsewhere
+    }
+  }
+
+  function render(){
+    // Titles
+    const m = MODES[S.mode];
+    $("modeTitle").textContent = "Mode: " + m.name;
+    $("subtitle").textContent = m.subtitle;
+    $("weekLabel").textContent = `WEEK ${S.week} / 4`;
+
+    // Dots
+    for(let i=1;i<=4;i++){
+      const d = $("d"+i);
+      d.classList.toggle("on", i<=S.week);
+    }
+
+    // Stats
+    $("utilText").textContent = `${Math.round(S.stats.util)}%`;
+    $("pipeText").textContent = `${Math.round(S.stats.pipe)}`;
+    $("chaosText").textContent = `${Math.round(S.stats.chaos)}`;
+
+    // Margin formatting
+    $("marginText").textContent = `€ ${ (S.stats.marginK).toFixed(1) }k`;
+    // margin bar relative to a sane range: -10k..60k (map to 0..100)
+    const marginPct = clamp(((S.stats.marginK + 10) / 70) * 100, 0, 100);
+    const mb = $("marginBar");
+    mb.querySelector("i").style.width = marginPct + "%";
+    mb.classList.remove("good","warn","bad");
+    if(S.stats.marginK >= 28) mb.classList.add("good");
+    else if(S.stats.marginK >= 16) mb.classList.add("warn");
+    else mb.classList.add("bad");
+
+    setBar("utilBar", S.stats.util);
+    setBar("pipeBar", S.stats.pipe);
+    setBar("chaosBar", S.stats.chaos);
+
+    // Decision cards
+    const grid = $("decisionGrid");
+    grid.innerHTML = "";
+    DECISIONS.forEach(card => {
+      const el = document.createElement("div");
+      el.className = "card";
+      el.innerHTML = `
+        <div class="cardHead">
+          <div class="title">${card.icon} ${card.title}</div>
+          <div class="tag">${card.tag}</div>
+        </div>
+        <div class="options" id="opts_${card.id}"></div>
+      `;
+      grid.appendChild(el);
+
+      const opts = el.querySelector(`#opts_${card.id}`);
+      card.options.forEach(opt => {
+        const optEl = document.createElement("div");
+        optEl.className = "opt" + (S.picked[card.id] === opt.id ? " selected" : "");
+        const chips = opt.chips.map(ch => `<span class="chip ${ch.c}">${ch.t}</span>`).join("");
+        optEl.innerHTML = `
+          <div class="name">
+            <span>${opt.name}</span>
+            <span class="tag">Pick</span>
+          </div>
+          <div class="hint">${opt.hint}</div>
+          <div class="chips">${chips}</div>
+        `;
+        optEl.addEventListener("click", () => {
+          S.picked[card.id] = opt.id;
+          render();
+        });
+        opts.appendChild(optEl);
+      });
+    });
+
+    // Button state
+    const pickedCount = Object.values(S.picked).filter(Boolean).length;
+    $("decisionStatus").textContent = pickedCount === 3 ? "Ready" : `Pick ${3 - pickedCount} decision(s) to continue`;
+    $("btnNext").disabled = pickedCount !== 3;
+
+    // Feed
+    const feed = $("feed");
+    feed.innerHTML = "";
+    if(S.feed.length === 0){
+      const empty = document.createElement("div");
+      empty.className = "log";
+      empty.innerHTML = `
+        <div class="row">
+          <div class="title">🗂️ Your week starts</div>
+          <div class="meta">${m.key.toUpperCase()}</div>
+        </div>
+        <p>Select decisions for Staffing, Sales, and Ops. Then hit <b>Apply week</b>.</p>
+      `;
+      feed.appendChild(empty);
+    } else {
+      S.feed.slice(-7).reverse().forEach(item => {
+        const el = document.createElement("div");
+        el.className = "log";
+        el.innerHTML = `
+          <div class="row">
+            <div class="title">${item.emoji} ${item.title}</div>
+            <div class="meta">W${item.week}</div>
+          </div>
+          <p>${item.text}</p>
+        `;
+        feed.appendChild(el);
+      });
+    }
+
+    // Callout based on mode
+    $("callout").textContent =
+      (S.mode === "chaos")
+        ? "Tip: In Chaos mode, surprises hit harder. Late info turns small problems into expensive ones."
+        : "Tip: In Flow mode, visibility turns surprises into signals — you can act before the damage happens.";
+  }
+
+  // ---------- Game logic ----------
+  function applyDeltas(d){
+    if(!d) return;
+    S.stats.util = clamp(S.stats.util + (d.util || 0), 45, 98);
+    S.stats.pipe = clamp(S.stats.pipe + (d.pipe || 0), 0, 100);
+    S.stats.chaos = clamp(S.stats.chaos + (d.chaos || 0), 0, 100);
+    S.stats.marginK = clamp(S.stats.marginK + (d.marginK || 0), -12, 80);
+  }
+
+  function log(emoji, title, text){
+    S.feed.push({ week:S.week, emoji, title, text });
+  }
+
+  function getOpt(cardId, optId){
+    const c = DECISIONS.find(x => x.id === cardId);
+    return c.options.find(o => o.id === optId);
+  }
+
+  // Surprise selection is influenced by chaos (higher chaos => more likely) and by choices.
+  function maybeTriggerEvent(){
+    const mode = MODES[S.mode];
+    const chaosFactor = clamp(S.stats.chaos / 100, 0, 1);
+    const chance = mode.surpriseChance * (0.55 + 0.7 * chaosFactor);
+    if(Math.random() > chance) return null;
+
+    // Weighted pick: if utilization too high -> burnout/scope; if low -> bench; if pipe low -> competitor
+    let pool = [...EVENTS];
+    const w = [];
+    pool.forEach(ev => {
+      let weight = 1;
+      if(ev.key === "burnout" && S.stats.util > 85) weight += 1.8;
+      if(ev.key === "bench_surprise" && S.stats.util < 72) weight += 1.5;
+      if(ev.key === "fast_competitor" && S.stats.pipe < 50) weight += 1.4;
+      if(ev.key === "scope_creep" && S.stats.chaos > 55) weight += 1.3;
+      if(ev.key === "cv_request" && S.stats.pipe > 55) weight += 1.0;
+      if(ev.key === "delivery_win" && S.stats.chaos < 35) weight += 1.2;
+      w.push(weight);
+    });
+    const sum = w.reduce((a,b)=>a+b,0);
+    let r = Math.random()*sum;
+    for(let i=0;i<pool.length;i++){
+      r -= w[i];
+      if(r<=0) return pool[i];
+    }
+    return pool[pool.length-1];
+  }
+
+  function applyEvent(ev){
+    if(!ev) return;
+
+    const mode = MODES[S.mode];
+
+    // Impact differs by mode. Also apply impact multiplier and a small "shield" for flow.
+    if(S.mode === "chaos"){
+      const impact = scaleImpact(ev.baseImpact, mode.surpriseImpactMult);
+      applyDeltas(impact);
+      log("⚠️", ev.title, ev.textChaos);
+    } else {
+      // Flow reduces negative impacts slightly and boosts positives a bit
+      const impact = scaleImpact(ev.flowImpact, mode.surpriseImpactMult);
+      applyDeltas(impact);
+      log("✅", ev.title, ev.textFlow);
+    }
+  }
+
+  function scaleImpact(d, mult){
+    const out = {};
+    for(const k in d){
+      out[k] = Math.round(d[k] * mult * 10) / 10;
+    }
+    return out;
+  }
+
+  function applyWeek(){
+    // Summarize choices
+    const sOpt = getOpt("staffing", S.picked.staffing);
+    const saOpt = getOpt("sales", S.picked.sales);
+    const oOpt = getOpt("ops", S.picked.ops);
+
+    // Apply decision deltas
+    applyDeltas(sOpt.deltas);
+    applyDeltas(saOpt.deltas);
+    applyDeltas(oOpt.deltas);
+
+    // Add a small "quality bonus" if ops choice is platform-like (in either mode)
+    if(S.picked.ops === "ops_C"){
+      // Better timing and less rework
+      applyDeltas({ chaos:-3, marginK:+0.8, pipe:+1 });
+    }
+
+    // In chaos mode, "Excel+vibes" amplifies chaos extra
+    if(S.mode === "chaos" && S.picked.ops === "ops_A"){
+      applyDeltas({ chaos:+4 });
+    }
+
+    // Log decision summary
+    const modeName = MODES[S.mode].key.toUpperCase();
+    log("🧾", `Decisions applied (${modeName})`,
+      `Staffing: <b>${sOpt.name}</b><br>Sales: <b>${saOpt.name}</b><br>Ops: <b>${oOpt.name}</b>`);
+
+    // Trigger 0–2 events
+    const ev1 = maybeTriggerEvent();
+    applyEvent(ev1);
+    if(Math.random() < 0.35){
+      const ev2 = maybeTriggerEvent();
+      if(ev2 && (!ev1 || ev2.key !== ev1.key)) applyEvent(ev2);
+    }
+
+    // Passive dynamics: too high util increases chaos; too low util hurts margin.
+    if(S.stats.util > 88){
+      applyDeltas({ chaos:+4, marginK:-1.2 });
+      log("🔥", "Overheating delivery", "Utilization is too high. You lose flexibility and quality slips.");
+    } else if(S.stats.util < 68){
+      applyDeltas({ marginK:-1.6, pipe:-1 });
+      log("🪑", "Bench costs money", "Utilization is low. Bench time eats margin.");
+    }
+
+    // Pipeline drift: chaos reduces conversion
+    const drift = Math.round((S.stats.pipe * 0.04) * 10) / 10;
+    if(S.mode === "chaos"){
+      applyDeltas({ pipe: -Math.min(4, Math.round(S.stats.chaos/25)), marginK: +Math.max(0.6, drift/10) });
+    } else {
+      applyDeltas({ pipe: +Math.min(3, Math.round((35 - S.stats.chaos)/18)), marginK: +Math.max(0.8, drift/8) });
+    }
+
+    // Win/lose a deal snapshot each week (simple)
+    const winChance = clamp((S.stats.pipe - S.stats.chaos * 0.35 + (S.mode === "flow" ? 6 : 0)) / 100, 0.05, 0.85);
+    if(Math.random() < winChance){
+      const bonus = (S.mode === "flow") ? rnd(3,7) : rnd(2,6);
+      applyDeltas({ marginK: +bonus, pipe: +2 });
+      log("🏆", "Deal momentum", `You advanced a deal. +€${bonus.toFixed(1)}k margin potential.`);
+    } else {
+      const loss = (S.mode === "flow") ? rnd(0,3) : rnd(1,5);
+      if(loss>0){
+        applyDeltas({ pipe:-loss, marginK: -loss*0.6 });
+        log("🥶", "Deal cools down", `Slow response or unclear capacity. You lose momentum. (−${loss} pipeline)`);
+      } else {
+        log("🧊", "Quiet week", "No major deal movement. (Sometimes that’s good.)");
+      }
+    }
+
+    // Advance week or finish run
+    if(S.week >= 4){
+      endRun();
+      return;
+    }
+
+    S.week += 1;
+    // reset picks
+    S.picked = { staffing:null, sales:null, ops:null };
+    render();
+  }
+
+  function snapshot(){
+    return {
+      util: Math.round(S.stats.util),
+      marginK: Math.round(S.stats.marginK * 10) / 10,
+      pipe: Math.round(S.stats.pipe),
+      chaos: Math.round(S.stats.chaos),
+      feed: [...S.feed]
+    };
+  }
+
+  function endRun(){
+    const snap = snapshot();
+    S.history[S.mode] = snap;
+
+    // If we just finished chaos, immediately start flow run with same baseline for fair compare.
+    if(S.mode === "chaos"){
+      // Store chaos results and launch flow
+      showResultsModal("End of run: Chaos", buildRunSummary("chaos", snap, true));
+      // Prepare next run (flow) after closing modal
+      // We'll stage it: clicking "Close" continues to flow.
+      pendingNextMode = "flow";
+      return;
+    }
+
+    // If flow ends, show comparison
+    const chaosSnap = S.history.chaos;
+    showResultsModal("Results: Chaos vs Flow", buildComparison(chaosSnap, snap));
+    pendingNextMode = null;
+  }
+
+  function newRun(modeKey){
+    const mode = MODES[modeKey];
+    S.week = 1;
+    S.mode = modeKey;
+    // reset stats baseline (same for both, but chaos starts with higher chaos)
+    S.stats = {
+      util:72,
+      marginK:24,
+      pipe:58,
+      chaos: mode.baseChaos
+    };
+    S.picked = { staffing:null, sales:null, ops:null };
+    S.feed = [];
+    render();
+  }
+
+  // ---------- Modal content ----------
+  let pendingNextMode = null;
+
+  function showModal(title, html){
+    $("modalTitle").textContent = title;
+    $("modalBody").innerHTML = html;
+    $("modalWrap").style.display = "flex";
+  }
+  function closeModal(){
+    $("modalWrap").style.display = "none";
+    // If we just finished chaos, continue to flow.
+    if(pendingNextMode){
+      const next = pendingNextMode;
+      pendingNextMode = null;
+      newRun(next);
+      // Nudge player
+      S.feed.push({ week:1, emoji:"🟢", title:"Now play the same 4 weeks with Agileday", text:
+        "Same company. Different operating system. Try to keep utilization healthy, reduce chaos, and win deals faster." });
+      render();
+    }
+  }
+
+  function buildHowItWorks(){
+    return `
+      <div class="grid2">
+        <div class="scoreCard">
+          <h4>Goal</h4>
+          <div class="tiny">
+            Run a consultancy for <b>4 weeks</b>. Each week, pick decisions for:
+            <ul>
+              <li><b>Staffing</b> (capacity & utilization)</li>
+              <li><b>Sales</b> (pipeline quality and speed)</li>
+              <li><b>Ops & visibility</b> (signal vs surprises)</li>
+            </ul>
+            You’ll see how <b>late info</b> creates expensive surprises — and how an operating platform turns them into signals.
+          </div>
+        </div>
+        <div class="scoreCard">
+          <h4>KPIs</h4>
+          <div class="scoreRow"><span>Utilization</span><span class="kpi">75–85% sweet spot</span></div>
+          <div class="scoreRow"><span>Margin</span><span class="kpi">€k over 4 weeks</span></div>
+          <div class="scoreRow"><span>Pipeline health</span><span class="kpi">win probability</span></div>
+          <div class="scoreRow"><span>Chaos</span><span class="kpi">surprises & rework</span></div>
+          <div class="tiny" style="margin-top:10px;">
+            You’ll play twice: first <b>Chaos</b>, then <b>Flow</b> (with Agileday).
+          </div>
+        </div>
+      </div>
+      <div class="cta">
+        <b>What this demonstrates:</b> Visibility across people, delivery, pipeline and finance isn’t “reporting”.
+        It’s a competitive advantage: faster responses, fewer surprises, better margin, and more wins.
+      </div>
+    `;
+  }
+
+  function buildRunSummary(modeKey, snap, hasContinue){
+    const modeName = MODES[modeKey].name;
+    const tone = (modeKey === "chaos")
+      ? "You survived. But you paid the “late info tax”."
+      : "You ran the business with clean signal.";
+
+    const continueNote = hasContinue
+      ? `<div class="cta"><b>Next:</b> Close this and play the same 4 weeks in <b>Flow mode</b> (with Agileday).</div>`
+      : "";
+
+    return `
+      <div class="grid2">
+        <div class="scoreCard">
+          <h4>${modeName} — final KPIs</h4>
+          <div class="scoreRow"><span>Utilization</span><span class="kpi">${snap.util}%</span></div>
+          <div class="scoreRow"><span>Margin</span><span class="kpi">€ ${snap.marginK.toFixed(1)}k</span></div>
+          <div class="scoreRow"><span>Pipeline health</span><span class="kpi">${snap.pipe}</span></div>
+          <div class="scoreRow"><span>Chaos</span><span class="kpi">${snap.chaos}</span></div>
+          <div class="tiny" style="margin-top:10px;">${tone}</div>
+        </div>
+        <div class="scoreCard">
+          <h4>What happened (highlights)</h4>
+          <div class="tiny">
+            ${summarizeFeed(snap.feed)}
+          </div>
+        </div>
+      </div>
+      ${continueNote}
+    `;
+  }
+
+  function buildComparison(chaosSnap, flowSnap){
+    const dUtil = flowSnap.util - chaosSnap.util;
+    const dMar  = (flowSnap.marginK - chaosSnap.marginK);
+    const dPipe = flowSnap.pipe - chaosSnap.pipe;
+    const dChaos= flowSnap.chaos - chaosSnap.chaos;
+
+    const deltaClass = (x, invert=false) => {
+      // invert means lower is better
+      const v = invert ? -x : x;
+      if(v >= 3) return "good";
+      if(v >= 0) return "warn";
+      return "bad";
+    };
+
+    const story = buildStory(chaosSnap, flowSnap);
+
+    return `
+      <div class="grid2">
+        <div class="scoreCard">
+          <h4>Chaos (no platform)</h4>
+          <div class="scoreRow"><span>Utilization</span><span class="kpi">${chaosSnap.util}%</span></div>
+          <div class="scoreRow"><span>Margin</span><span class="kpi">€ ${chaosSnap.marginK.toFixed(1)}k</span></div>
+          <div class="scoreRow"><span>Pipeline</span><span class="kpi">${chaosSnap.pipe}</span></div>
+          <div class="scoreRow"><span>Chaos</span><span class="kpi">${chaosSnap.chaos}</span></div>
+        </div>
+        <div class="scoreCard">
+          <h4>Flow (with Agileday)</h4>
+          <div class="scoreRow"><span>Utilization</span><span class="kpi">${flowSnap.util}%</span></div>
+          <div class="scoreRow"><span>Margin</span><span class="kpi">€ ${flowSnap.marginK.toFixed(1)}k</span></div>
+          <div class="scoreRow"><span>Pipeline</span><span class="kpi">${flowSnap.pipe}</span></div>
+          <div class="scoreRow"><span>Chaos</span><span class="kpi">${flowSnap.chaos}</span></div>
+        </div>
+      </div>
+
+      <div class="scoreCard" style="margin-top:12px;">
+        <h4>Difference (Flow − Chaos)</h4>
+        <div class="scoreRow"><span>Utilization</span><span class="delta ${deltaClass(dUtil)}">${sign(dUtil)}%</span></div>
+        <div class="scoreRow"><span>Margin</span><span class="delta ${deltaClass(dMar)}">${dMar>=0?"+":"−"}€ ${Math.abs(dMar).toFixed(1)}k</span></div>
+        <div class="scoreRow"><span>Pipeline</span><span class="delta ${deltaClass(dPipe)}">${sign(dPipe)}</span></div>
+        <div class="scoreRow"><span>Chaos</span><span class="delta ${deltaClass(dChaos,true)}">${dChaos>=0?"+":"−"}${Math.abs(dChaos)}</span></div>
+        <div class="tiny" style="margin-top:10px;">${story}</div>
+      </div>
+
+      <div class="cta">
+        Want this in your real operations? <b>Connect people + delivery + pipeline + finance</b> into one operating view.
+        <br>
+        <a href="https://www.agileday.com" target="_blank" rel="noopener">Explore Agileday</a> ·
+        <a href="https://www.agileday.com/book-a-demo" target="_blank" rel="noopener">Book a demo</a>
+      </div>
+    `;
+  }
+
+  function summarizeFeed(feed){
+    // pick 5 unique-ish highlights
+    const lines = [];
+    const seen = new Set();
+    for(let i=feed.length-1;i>=0;i--){
+      const f = feed[i];
+      const key = f.title.replace(/<[^>]*>/g,"");
+      if(seen.has(key)) continue;
+      seen.add(key);
+      lines.push(`• W${f.week}: <b>${key}</b>`);
+      if(lines.length >= 6) break;
+    }
+    if(lines.length === 0) return "No events logged.";
+    return lines.join("<br>");
+  }
+
+  function buildStory(chaosSnap, flowSnap){
+    const bits = [];
+
+    if(flowSnap.chaos <= chaosSnap.chaos - 10){
+      bits.push("You reduced surprises by improving visibility and timing.");
+    } else {
+      bits.push("You didn’t reduce chaos much — visibility choices matter.");
+    }
+
+    if(flowSnap.pipe >= chaosSnap.pipe + 6){
+      bits.push("Faster responses and cleaner capacity signal improved pipeline momentum.");
+    }
+
+    if(flowSnap.marginK >= chaosSnap.marginK + 4){
+      bits.push("Less rework and earlier corrective action protected margin.");
+    } else if(flowSnap.marginK < chaosSnap.marginK){
+      bits.push("You still lost margin — likely from overload or scope creep.");
+    }
+
+    if(flowSnap.util >= 75 && flowSnap.util <= 85){
+      bits.push("Utilization stayed in the sweet spot.");
+    } else if(flowSnap.util > 88){
+      bits.push("Utilization ran hot; you paid with quality and flexibility.");
+    } else if(flowSnap.util < 68){
+      bits.push("Bench time hurt results; better forecasting helps.");
+    }
+
+    return bits.join(" ");
+  }
+
+  // ---------- Auto-pick ----------
+  function autoPickSafe(){
+    // heuristic: keep util near 78-82, reduce chaos, keep pipeline healthy.
+    // Staffing:
+    if(S.stats.util > 84) S.picked.staffing = "staff_B";
+    else if(S.stats.util < 70) S.picked.staffing = "staff_A";
+    else S.picked.staffing = "staff_B";
+
+    // Sales:
+    if(S.stats.pipe < 52) S.picked.sales = "sales_B";
+    else S.picked.sales = (S.stats.util > 86 ? "sales_B" : "sales_C");
+
+    // Ops:
+    S.picked.ops = (S.mode === "chaos") ? "ops_C" : "ops_C"; // always choose operating view
+    render();
+  }
+
+  // ---------- Buttons ----------
+  $("btnNext").addEventListener("click", applyWeek);
+  $("btnAuto").addEventListener("click", autoPickSafe);
+
+  $("btnHow").addEventListener("click", () => showModal("How it works", buildHowItWorks()));
+  $("btnClose").addEventListener("click", closeModal);
+  $("modalWrap").addEventListener("click", (e) => {
+    if(e.target === $("modalWrap")) closeModal();
+  });
+
+  $("btnNew").addEventListener("click", () => {
+    // Start at chaos fresh
+    S.history = { chaos:null, flow:null };
+    newRun("chaos");
+    showModal("Ready?", `
+      <div class="scoreCard">
+        <h4>You will play twice</h4>
+        <div class="tiny">
+          First run: <b>Chaos</b> (no operating platform).<br>
+          Second run: <b>Flow</b> (with Agileday).<br><br>
+          Try to keep utilization in the 75–85% range, build pipeline momentum, and reduce chaos.
+        </div>
+      </div>
+      <div class="cta">Close this to start. Good luck — competitors are fast.</div>
+    `);
+  });
+
+  $("btnReset").addEventListener("click", () => {
+    S = initial();
+    pendingNextMode = null;
+    render();
+    showModal("Reset", `<div class="scoreCard"><div class="tiny">Game state cleared. Start a new run when you’re ready.</div></div>`);
+  });
+
+  // ---------- Results modal helper ----------
+  function showResultsModal(title, html){
+    showModal(title, html);
+  }
+
+  // ---------- Init ----------
+  render();
+})();
+</script>
+</body>
+</html>
